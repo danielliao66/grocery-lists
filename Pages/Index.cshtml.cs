@@ -5,6 +5,8 @@ namespace GroceryLists.Pages;
 
 public class IndexModel : PageModel
 {
+    public string Greetee {get; set;} = "there";
+    
     public void OnGet()
     {
 

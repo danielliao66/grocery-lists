@@ -1,0 +1,50 @@
+@page
+@model ListsModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<form method="post">
+    <div class="text-center d-flex justify-content-center">
+        <table style="font-size: 30px; width: 100%;" class="caption-top">
+            <caption>
+                >⌵
+                walmart
+            </caption>
+            <thead>
+                <tr>
+                    <th>status</th>
+                    <th>item</th>
+                    <th>quantity</th>
+                    <th>notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <input type="checkbox">
+                    </td>
+                    <td>brocoli</td>
+                    <td>1</td>
+                    <td>
+                        <p>- out of stock frequently</p>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div>
+        <button type="button">add item above row</button>
+        <select>
+            <option>--option--</option>
+        </select>
+    </div>
+    <br>
+    <div>
+        <button type="button">edit</button>
+    </div>
+    <br>
+    <div>
+        <button type="submit" asp-page-handler="AddStore">add store</button>@Model.Store
+    </div>
+</form>
