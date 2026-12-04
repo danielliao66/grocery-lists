@@ -1,5 +1,6 @@
 ﻿@inherits LayoutComponentBase
 
+<div class="d-flex flex-column min-vh-100">
 <header>
     <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
         <div class="container">
@@ -41,14 +42,15 @@
     </nav>
 </header>
 
-<div class="container">
+<div class="container flex-grow-1">
     <main role="main" class="pb-3">
         @Body
     </main>
 </div>
 
-<footer class="border-top footer text-muted mt-5 py-3">
+<footer class="border-top footer text-muted py-3">
     <div class="container">
         &copy; 2026 - GroceryLists
     </div>
 </footer>
+</div>
