@@ -1,0 +1,93 @@
+@rendermode InteractiveServer
+@using GroceryLists.Models
+@inject HttpClient Http
+
+<table class="table caption-top align-middle" style="table-layout: fixed;">
+    <caption>
+        @if (State == "perm")
+        {
+            <button class="btn-plain" @onclick="ToggleExpanded">
+                @Table.StoreName
+            </button>
+        }
+        else
+        {
+            <InputText @bind-Value="Table.StoreName" />
+        }
+    </caption>
+    @if (Table.IsExpanded)
+    {
+        @if (Table.Mode == "edit" || Table.Items.Count > 0)
+        {
+            <thead>
+                <tr>
+                    <th style="width: 25%;">status</th>
+                    <th style="width: 25%;">item</th>
+                    <th style="width: 40%;">notes</th>
+                </tr>
+            </thead>
+        }
+        <tbody>    
+            @foreach (var item in Table.Items)
+            {
+                <ItemRow Row="item" State="perm" StoreName="@Table.StoreName" />
+            }
+            @if (Table.Mode == "view")
+            {
+                <button class="btn-plain" @onclick="AddItem">...add item</button>
+            }
+            else
+            {
+                <ItemRow Row="Table.DraftItem" State="temp" />
+                <button @onclick="SaveItem">save</button>
+                <button @onclick="CancelItem">cancel</button>
+            }
+        </tbody>
+    }
+</table>
+
+@code {
+    [Parameter]
+    public required GroceryList Table { get; set; }
+
+    [Parameter]
+    public required string State { get; set; }
+    
+    private void ToggleExpanded()
+    {
+        Table.IsExpanded = !Table.IsExpanded;
+    }
+
+    private void AddItem()
+    {
+        Table.Mode = "edit";
+    }
+
+    private async Task SaveItem()
+    {
+        if (!string.IsNullOrWhiteSpace(Table.DraftItem.ProductName))
+        {
+            if (State == "perm")
+            {
+                var product = new Product
+                {
+                    Store = Table.StoreName,
+                    IsChecked = Table.DraftItem.IsChecked,
+                    Name = Table.DraftItem.ProductName,
+                    Notes = string.Join(";", Table.DraftItem.Notes)
+                };
+                await Http.PostAsJsonAsync("api/lists", product);
+                Table.DraftItem.Id = product.Id;
+            }
+            Table.Items.Add(Table.DraftItem);
+        }
+        Table.DraftItem = new();
+        Table.Mode = "view";
+    }
+
+    private void CancelItem()
+    {
+        Table.DraftItem = new();
+        Table.Mode = "view";
+    }
+}

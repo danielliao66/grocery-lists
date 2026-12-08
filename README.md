@@ -11,5 +11,5 @@ Identity is utilized to facilitate user authentication.
 ### Logging
 .NET Aspire is integrated for observability.
 ### Testing
-Every component is tested with xUnit.
+The components are tested with xUnit.
 ### Demo

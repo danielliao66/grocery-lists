@@ -1,5 +1,9 @@
 ﻿@page "/lists"
-@attribute [StreamRendering]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Microsoft.AspNetCore.Authorization
+@using GroceryLists.Models
+@attribute [Authorize]
+@inject HttpClient Http
 
 <PageTitle>Lists - GroceryLists</PageTitle>
 
@@ -9,83 +13,89 @@
 }
 else
 {
-    <table class="table caption-top" style="font-size: 20px;">
-        <thead>
-            <tr>
-                <th>row</th>
-                <th>status</th>
-                <th>item</th>
-                <th>quantity</th>
-                <th>notes</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var groceryList in groceryLists)
-            {
-                <caption>@groceryList.StoreName</caption>
-                @foreach (var item in groceryList.Items)
-                {
-                    <tr>
-                        <td>@item.Row</td>
-                        <td><input type="checkbox" checked=@item.IsChecked></td>
-                        <td>@item.ProductName</td>
-                        <td>@item.Quantity</td>
-                        <td>
-                            @foreach (var note in item.Notes)
-                            {
-                                <text>- @note</text>
-                            }
-                        </td>
-                    </tr>
-                }
-            }
-        </tbody>
-    </table>
+    <div style="margin-left: 80px; font-size: 20px">
+        @foreach (var groceryList in groceryLists)
+        {
+            <GroceryTable Table="groceryList" State="perm" />
+        }
+        @if (mode == "view")
+        {
+            <button class="btn-plain" @onclick="AddList">...add list</button>
+        }
+        else
+        {
+            <GroceryTable Table="draftList" State="temp" />
+            <button @onclick="SaveList">save</button>
+            <button @onclick="CancelList">cancel</button>
+        }
+    </div>
 }
 
 @code {
     private bool isReady = false;
-    private List<GroceryList> groceryLists;
+    private List<GroceryList> groceryLists = [];
+    private string mode = "view";
+    private GroceryList draftList = new();
 
     protected override async Task OnInitializedAsync()
     {
-        // Simulate asynchronous loading to demonstrate streaming rendering
-        await Task.Delay(500);
+        var records = await Http.GetFromJsonAsync<List<Product>>("api/lists");
 
-        groceryLists =
-        [
-            new GroceryList
+        var groupedItems = records!
+            .GroupBy(item => item.Store)
+            .ToDictionary(group => group.Key, group => group.ToList());
+
+        foreach (var group in groupedItems)
+        {
+            var items = group.Value.ConvertAll(item => new Item
             {
-                StoreName = "walmart",
-                Items = 
-                [
-                    new Item
-                    {
-                        Row = 0,
-                        IsChecked = false,
-                        ProductName = "brocoli",
-                        Quantity = 1,
-                        Notes = ["out of stock frequently"]
-                    }
-                ]
-            }
-        ];
+                Id = item.Id,
+                IsChecked = item.IsChecked,
+                ProductName = item.Name,
+                Notes = item.Notes
+            });
+
+            groceryLists.Add(new()
+            {
+                IsExpanded = false,
+                StoreName = group.Key,
+                Items = items
+            });
+        }
 
         isReady = true;
     }
 
-    private class GroceryList
+    private void AddList()
     {
-        public string StoreName;
-        public List<Item> Items;
+        mode = "edit";
     }
 
-    private class Item
+    private async Task SaveList()
     {
-        public int Row { get; set; }
-        public bool IsChecked { get; set; }
-        public string ProductName { get; set; }
-        public int Quantity { get; set; }
-        public List<string> Notes { get; set; }
+        if (!string.IsNullOrWhiteSpace(draftList.StoreName))
+        {
+            foreach (var item in draftList.Items)
+            {
+                var product = new Product
+                {
+                    Store = draftList.StoreName,
+                    IsChecked = item.IsChecked,
+                    Name = item.ProductName,
+                    Notes = item.Notes
+                };
+                await Http.PostAsJsonAsync("api/lists", product);
+                item.Id = product.Id;
+            }
+            groceryLists.Add(draftList);
+        }
+        draftList = new();
+        mode = "view";
+    }
+
+    private void CancelList()
+    {
+        draftList = new();
+        mode = "view";
     }
 }

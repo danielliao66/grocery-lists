@@ -1,0 +1,92 @@
+@using GroceryLists.Models
+@inject HttpClient Http
+
+<tr>
+    <td><InputCheckbox @bind-value="Row.IsChecked" @bind-value:after="() => ChangeStatus(Row)" /></td>
+    <td>
+        @if (State == "perm")
+        {
+            @:@Row.ProductName
+        }
+        else
+        {
+            <InputText @bind-Value="Row.ProductName" />
+        }
+    </td>
+    <td>
+        @foreach (var note in Row.Notes.Split(";", StringSplitOptions.RemoveEmptyEntries))
+        {
+            <text>- @note</text>
+            <br>
+        }
+        @if (Row.Mode == "view")
+        {
+            <button class="btn-plain" @onclick="() => AddNote(Row)">...add note</button>
+        }
+        else
+        {
+            <InputText @bind-Value="Row.DraftNote" />
+            <button @onclick="() => SaveNote(Row)">save</button>
+            <button @onclick="() => CancelNote(Row)">cancel</button>
+        }
+    </td>
+</tr>
+
+@code {
+    [Parameter]
+    public required Item Row { get; set; }
+
+    [Parameter]
+    public required string State { get; set; }
+
+    [Parameter]
+    public string StoreName { get; set; } = string.Empty;
+
+    private void AddNote(Item item)
+    {
+        item.Mode = "edit";
+    }
+
+    private async Task SaveNote(Item item)
+    {
+        if (!string.IsNullOrWhiteSpace(item.DraftNote))
+        {
+            if (State == "perm")
+            {
+                var product = new Product
+                {
+                    Id = item.Id,
+                    Store = StoreName,
+                    IsChecked = item.IsChecked,
+                    Name = item.ProductName,
+                    Notes = $"{item.Notes};{item.DraftNote}"
+                };
+                await Http.PutAsJsonAsync("api/lists", product);
+                item.Notes = product.Notes;
+            }
+        }
+        item.DraftNote = "";
+        item.Mode = "view";
+    }
+
+    private void CancelNote(Item item)
+    {
+        item.DraftNote = "";
+        item.Mode = "view";
+    }
+
+    private async Task ChangeStatus(Item item)
+    {
+        if (State == "perm")
+        {
+            await Http.PutAsJsonAsync("api/lists", new Product
+            {
+                Id = item.Id,
+                Store = StoreName,
+                IsChecked = item.IsChecked,
+                Name = item.ProductName,
+                Notes = item.Notes
+            });
+        }
+    }
+}
