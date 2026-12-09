@@ -9,10 +9,12 @@ namespace GroceryLists.Controllers;
 public class ListsController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly ILogger<ListsController> _logger;
 
-    public ListsController(AppDbContext context)
+    public ListsController(AppDbContext context, ILogger<ListsController> logger)
     {
         _context = context;
+        _logger = logger;
     }
     
     [HttpGet]
@@ -27,6 +29,7 @@ public class ListsController : ControllerBase
     {
         _context.Items.Add(product);
         await _context.SaveChangesAsync();
+        _logger.LogInformation("Item '{ProductName}' added for '{StoreName}'", product.Name, product.Store);
         return Ok(product);
     }
 
