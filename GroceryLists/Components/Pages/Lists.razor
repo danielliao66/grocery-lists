@@ -16,7 +16,7 @@ else
     <div style="margin-left: 80px; font-size: 20px">
         @foreach (var groceryList in groceryLists)
         {
-            <GroceryTable Table="groceryList" State="perm" />
+            <GroceryTable Table="groceryList" State="perm" OnChangeList="() => UpdateList(groceryList)" />
         }
         @if (mode == "view")
         {
@@ -77,14 +77,14 @@ else
         {
             foreach (var item in draftList.Items)
             {
-                var product = new Product
+                var response = await Http.PostAsJsonAsync("api/lists", new Product
                 {
                     Store = draftList.StoreName,
                     IsChecked = item.IsChecked,
                     Name = item.ProductName,
                     Notes = item.Notes
-                };
-                await Http.PostAsJsonAsync("api/lists", product);
+                });
+                var product = await response.Content.ReadFromJsonAsync<Product>();
                 item.Id = product.Id;
             }
             groceryLists.Add(draftList);
@@ -97,5 +97,18 @@ else
     {
         draftList = new();
         mode = "view";
+    }
+
+    private async Task UpdateList(GroceryList groceryList)
+    {
+        var response = await Http.PostAsJsonAsync("api/lists", new Product
+        {
+            Store = groceryList.StoreName,
+            IsChecked = groceryList.DraftItem.IsChecked,
+            Name = groceryList.DraftItem.ProductName,
+            Notes = groceryList.DraftItem.Notes
+        });
+        var product = await response.Content.ReadFromJsonAsync<Product>();
+        groceryList.DraftItem.Id = product.Id;
     }
 }

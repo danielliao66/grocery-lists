@@ -30,7 +30,7 @@
         <tbody>    
             @foreach (var item in Table.Items)
             {
-                <ItemRow Row="item" State="perm" StoreName="@Table.StoreName" />
+                <ItemRow Row="item" State="perm" OnChangeItem="() => UpdateItem(item)" />
             }
             @if (Table.Mode == "view")
             {
@@ -52,7 +52,10 @@
 
     [Parameter]
     public required string State { get; set; }
-    
+
+    [Parameter]
+    public EventCallback OnChangeList { get; set; }
+
     private void ToggleExpanded()
     {
         Table.IsExpanded = !Table.IsExpanded;
@@ -69,15 +72,7 @@
         {
             if (State == "perm")
             {
-                var product = new Product
-                {
-                    Store = Table.StoreName,
-                    IsChecked = Table.DraftItem.IsChecked,
-                    Name = Table.DraftItem.ProductName,
-                    Notes = string.Join(";", Table.DraftItem.Notes)
-                };
-                await Http.PostAsJsonAsync("api/lists", product);
-                Table.DraftItem.Id = product.Id;
+                await OnChangeList.InvokeAsync();
             }
             Table.Items.Add(Table.DraftItem);
         }
@@ -89,5 +84,20 @@
     {
         Table.DraftItem = new();
         Table.Mode = "view";
+    }
+
+    private async Task UpdateItem(Item item)
+    {
+        if (State == "perm")
+        {
+            await Http.PutAsJsonAsync("api/lists", new Product
+            {
+                Id = item.Id,
+                Store = Table.StoreName,
+                IsChecked = item.IsChecked,
+                Name = item.ProductName,
+                Notes = item.Notes
+            });
+        }
     }
 }

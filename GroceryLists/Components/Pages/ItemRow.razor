@@ -1,8 +1,7 @@
 @using GroceryLists.Models
-@inject HttpClient Http
 
 <tr>
-    <td><InputCheckbox @bind-value="Row.IsChecked" @bind-value:after="() => ChangeStatus(Row)" /></td>
+    <td><InputCheckbox @bind-value="Row.IsChecked" @bind-value:after="ChangeStatus" /></td>
     <td>
         @if (State == "perm")
         {
@@ -21,13 +20,13 @@
         }
         @if (Row.Mode == "view")
         {
-            <button class="btn-plain" @onclick="() => AddNote(Row)">...add note</button>
+            <button class="btn-plain" @onclick="AddNote">...add note</button>
         }
         else
         {
             <InputText @bind-Value="Row.DraftNote" />
-            <button @onclick="() => SaveNote(Row)">save</button>
-            <button @onclick="() => CancelNote(Row)">cancel</button>
+            <button @onclick="SaveNote">save</button>
+            <button @onclick="CancelNote">cancel</button>
         }
     </td>
 </tr>
@@ -40,53 +39,38 @@
     public required string State { get; set; }
 
     [Parameter]
-    public string StoreName { get; set; } = string.Empty;
+    public EventCallback OnChangeItem { get; set; }
 
-    private void AddNote(Item item)
+    private void AddNote()
     {
-        item.Mode = "edit";
+        Row.Mode = "edit";
     }
 
-    private async Task SaveNote(Item item)
+    private async Task SaveNote()
     {
-        if (!string.IsNullOrWhiteSpace(item.DraftNote))
+        if (!string.IsNullOrWhiteSpace(Row.DraftNote))
         {
+            Row.Notes = Row.Notes.Length == 0 ? Row.DraftNote : $"{Row.Notes};{Row.DraftNote}";
             if (State == "perm")
             {
-                var product = new Product
-                {
-                    Id = item.Id,
-                    Store = StoreName,
-                    IsChecked = item.IsChecked,
-                    Name = item.ProductName,
-                    Notes = $"{item.Notes};{item.DraftNote}"
-                };
-                await Http.PutAsJsonAsync("api/lists", product);
-                item.Notes = product.Notes;
+                await OnChangeItem.InvokeAsync();
             }
         }
-        item.DraftNote = "";
-        item.Mode = "view";
+        Row.DraftNote = "";
+        Row.Mode = "view";
     }
 
-    private void CancelNote(Item item)
+    private void CancelNote()
     {
-        item.DraftNote = "";
-        item.Mode = "view";
+        Row.DraftNote = "";
+        Row.Mode = "view";
     }
 
-    private async Task ChangeStatus(Item item)
+    private async Task ChangeStatus()
     {
         if (State == "perm")
         {
-            await Http.PutAsJsonAsync("api/lists", new Product
-            {
-                Id = item.Id,
-                Store = StoreName,
-                IsChecked = item.IsChecked,
-                Name = item.ProductName,
-                Notes = item.Notes
-            });
+            await OnChangeItem.InvokeAsync();
         }
     }
 }

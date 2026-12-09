@@ -55,7 +55,7 @@ try
 
     builder.Services.AddControllers();
 
-    var baseUrl = builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5203/";
+    var baseUrl = builder.Configuration["ApiBaseUrl"] ?? throw new InvalidOperationException("Base url 'ApiBaseUrl' not found.");
     builder.Services.AddScoped(sp => new HttpClient 
     { 
         BaseAddress = new Uri(baseUrl)
