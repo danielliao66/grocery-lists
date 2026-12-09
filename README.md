@@ -9,7 +9,10 @@ SQL Server is used to store list items as well as user information.
 ### Securtiy
 Identity is utilized to facilitate user authentication.
 ### Logging
-.NET Aspire is integrated for observability.
+Serilog is integrated for observability.
 ### Testing
-The components are tested with xUnit.
+The different parts are tested with xUnit.
 ### Demo
+The app is hosted on MonsterASP.NET; one can interact with it [here][url].
+
+[url]: http://grocerylists.runasp.net/
