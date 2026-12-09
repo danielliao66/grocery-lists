@@ -55,9 +55,10 @@ try
 
     builder.Services.AddControllers();
 
+    var baseUrl = builder.Configuration["ApiBaseUrl"] ?? "http://localhost:5203/";
     builder.Services.AddScoped(sp => new HttpClient 
     { 
-        BaseAddress = new Uri("http://localhost:5203/")
+        BaseAddress = new Uri(baseUrl)
     });
 
     // Use Serilog

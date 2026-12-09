@@ -3,7 +3,7 @@ This is a personal project experimenting with ASP.NET development. Grocery shopp
 ### Frontend
 The user interface is realized with Blazor to provide interactive components.
 ### Backend
-Http requests are handled through controllers.
+HTTP requests are handled through controllers.
 ### Database
 SQL Server is used to store list items as well as user information.
 ### Securtiy
@@ -15,4 +15,4 @@ The different parts are tested with xUnit.
 ### Demo
 The app is hosted on MonsterASP.NET; one can interact with it [here][url].
 
-[url]: http://grocerylists.runasp.net/
+[url]: https://grocerylists.runasp.net/
